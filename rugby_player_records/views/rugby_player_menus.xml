@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_rugby_players" name="Players" sequence="5"
+        parent="rugby_season_tracker.menu_rugby_root"/>
+    <menuitem id="menu_rugby_player_list" name="Players" sequence="10"
+        parent="menu_rugby_players" action="action_rugby_player"/>
+    <menuitem id="menu_rugby_memberships" name="CIPP and Dues" sequence="20"
+        parent="menu_rugby_players" action="action_rugby_membership"/>
+    <menuitem id="menu_rugby_merch" name="Merch" sequence="30"
+        parent="menu_rugby_players" action="action_rugby_merch_line"/>
+    <menuitem id="menu_rugby_attendance" name="Attendance" sequence="25"
+        parent="rugby_season_tracker.menu_rugby_root"/>
+    <menuitem id="menu_rugby_practices" name="Practices" sequence="10"
+        parent="menu_rugby_attendance" action="action_rugby_practice"/>
+    <menuitem id="menu_rugby_attendance_report" name="Attendance Report" sequence="20"
+        parent="menu_rugby_attendance" action="action_rugby_attendance_report"/>
+    <menuitem id="menu_rugby_attendance_export" name="Export to Spreadsheet" sequence="30"
+        parent="menu_rugby_attendance" action="action_rugby_attendance_export"/>
+    <menuitem id="menu_rugby_membership_seasons" name="Membership Seasons" sequence="5"
+        parent="rugby_season_tracker.menu_rugby_config" action="action_rugby_membership_season"/>
+    <menuitem id="menu_rugby_merch_items" name="Merch Items" sequence="6"
+        parent="rugby_season_tracker.menu_rugby_config" action="action_rugby_merch_item"/>
+    <menuitem id="menu_rugby_positions" name="Positions" sequence="7"
+        parent="rugby_season_tracker.menu_rugby_config" action="action_rugby_position"/>
+    <menuitem id="menu_rugby_chat_groups" name="Group Chats" sequence="8"
+        parent="rugby_season_tracker.menu_rugby_config" action="action_rugby_chat_group"/>
+</odoo>

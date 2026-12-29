@@ -1,0 +1,11 @@
+id,name,model_id,group_id/id,operation,domain
+access_rugby_position_user,Rugby position: internal users,rugby.position,base.group_user,crud,
+access_rugby_chat_group_user,Rugby chat group: internal users,rugby.chat.group,base.group_user,crud,
+access_rugby_merch_item_user,Rugby merch item: internal users,rugby.merch.item,base.group_user,crud,
+access_rugby_membership_season_user,Rugby membership season: internal users,rugby.membership.season,base.group_user,crud,
+access_rugby_membership_user,Rugby membership: internal users,rugby.membership,base.group_user,crud,
+access_rugby_merch_line_user,Rugby merch line: internal users,rugby.merch.line,base.group_user,crud,
+access_rugby_practice_user,Rugby practice: internal users,rugby.practice,base.group_user,crud,
+access_rugby_practice_player_user,Rugby practice player: internal users,rugby.practice.player,base.group_user,crud,
+access_rugby_attendance_export_user,Rugby attendance export: internal users,rugby.attendance.export,base.group_user,crud,
+access_rugby_attendance_report_user,Rugby attendance report: internal users,rugby.attendance.report,base.group_user,r,

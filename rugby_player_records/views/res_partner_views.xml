@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_rugby" model="ir.ui.view">
+        <field name="name">res.partner.view_partner_form_rugby</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning" role="alert" groups="base.group_user" invisible="not rugby_same_name_id">
+                    Another player has the same first and last name: <field name="rugby_same_name_id" readonly="1"/>. Check that this isn't the same person entered twice.
+                </div>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_rugby_attendance" type="object" class="oe_stat_button" icon="how_to_reg" groups="base.group_user" invisible="not rugby_status">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="rugby_practice_count"/> + <field name="rugby_match_count"/></span>
+                        <span class="o_stat_text">Practices, Matches</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//page[@name='contact_addresses']" position="before">
+                <page string="Rugby" name="rugby" groups="base.group_user" invisible="is_company">
+                    <group>
+                        <group string="Player">
+                            <field name="rugby_status"/>
+                            <field name="rugby_team_ids" widget="many2many_tags" invisible="not rugby_status" options="{'no_create': true}"/>
+                            <field name="rugby_position_id" invisible="not rugby_status" options="{'no_create': true}"/>
+                            <field name="rugby_secondary_position_ids" widget="many2many_tags" invisible="not rugby_status" options="{'no_create': true}"/>
+                            <field name="rugby_availability" invisible="not rugby_status"/>
+                            <field name="rugby_experience" invisible="not rugby_status"/>
+                            <field name="rugby_background" invisible="not rugby_status" placeholder="Previous clubs, college, level"/>
+                            <field name="rugby_last_seen" invisible="not rugby_last_seen"/>
+                        </group>
+                        <group string="Kit Sizes" invisible="not rugby_status">
+                            <field name="rugby_gear_name"/>
+                            <field name="rugby_size_shorts" string="Rugby Shorts"  placeholder="Inches, e.g. 34"/>
+                            <field name="rugby_size_gym_shorts" string="Gym Shorts" placeholder="Inches, e.g. 34"/>
+                            <field name="rugby_size_socks"/>
+                            <field name="rugby_size_shirt"/>
+                            <field name="rugby_size_hoodie"/>
+                            <field name="rugby_size_tank"/>
+                        </group>
+                    </group>
+                    <group invisible="not rugby_status">
+                        <group string="Registration">
+                            <field name="usa_rugby_id"/>
+                            <field name="rugby_chat_group_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                        </group>
+                    </group>
+                    <field name="rugby_membership_ids" invisible="not rugby_status" context="{'default_partner_id': id}">
+                        <list editable="bottom">
+                            <field name="season_id" options="{'no_create': true}"/>
+                            <field name="cipp_state" widget="badge" decoration-success="cipp_state == 'registered'" decoration-warning="cipp_state == 'transfer'" decoration-danger="cipp_state == 'none'"/>
+                            <field name="cipp_date"/>
+                            <field name="dues_state" widget="badge" decoration-success="dues_state == 'paid'" decoration-warning="dues_state == 'partial'" decoration-danger="dues_state == 'unpaid'" decoration-muted="dues_state in ('none', 'exempt')"/>
+                            <field name="dues_paid_date"/>
+                            <field name="paid_early"/>
+                            <button name="action_open" type="object" icon="arrow_forward" title="Open this season, with the player's merch"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="rugby_player_view_list" model="ir.ui.view">
+        <field name="name">res.partner.rugby_player_view_list</field>
+        <field name="model">res.partner</field>
+        <field name="priority">100</field>
+        <field name="group_ids" eval="[Command.link(ref('base.group_user'))]"/>
+        <field name="arch" type="xml">
+            <list string="Players" multi_edit="1" sample="1">
+                <field name="name"/>
+                <field name="rugby_status" string="Status" widget="badge" decoration-success="rugby_status == 'active'" decoration-muted="rugby_status != 'active'"/>
+                <field name="rugby_position_id" string="Primary" optional="show"/>
+                <field name="rugby_secondary_position_ids" string="Secondary" widget="many2many_tags" optional="show"/>
+                <field name="rugby_availability" widget="badge" decoration-success="rugby_availability == 'available'" decoration-warning="rugby_availability == 'returning'" decoration-danger="rugby_availability == 'out'" optional="hide"/>
+                <field name="rugby_experience" optional="hide"/>
+                <field name="rugby_cipp_state" readonly="1" optional="show" widget="badge" decoration-success="rugby_cipp_state == 'registered'" decoration-warning="rugby_cipp_state == 'transfer'" decoration-danger="rugby_cipp_state == 'none'"/>
+                <field name="rugby_dues_state" readonly="1" optional="show" widget="badge" decoration-success="rugby_dues_state == 'paid'" decoration-warning="rugby_dues_state == 'partial'" decoration-danger="rugby_dues_state == 'unpaid'" decoration-muted="rugby_dues_state in ('none', 'exempt')"/>
+                <field name="rugby_practice_count" readonly="1" string="Practices" optional="show"/>
+                <field name="rugby_match_count" readonly="1" string="Matches" optional="show"/>
+                <field name="rugby_last_seen" readonly="1" optional="show"/>
+                <field name="rugby_team_ids" widget="many2many_tags" optional="hide"/>
+                <field name="rugby_chat_group_ids" widget="many2many_tags" optional="hide"/>
+                <field name="usa_rugby_id" optional="hide"/>
+                <field name="email" optional="hide"/>
+                <field name="phone" optional="hide"/>
+                <field name="rugby_gear_name" optional="hide"/>
+                <field name="rugby_size_shorts" optional="hide"/>
+                <field name="rugby_size_gym_shorts" optional="hide"/>
+                <field name="rugby_size_socks" optional="hide"/>
+                <field name="rugby_size_shirt" optional="hide"/>
+                <field name="rugby_size_hoodie" optional="hide"/>
+                <field name="rugby_size_tank" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="rugby_player_view_search" model="ir.ui.view">
+        <field name="name">res.partner.rugby_player_view_search</field>
+        <field name="model">res.partner</field>
+        <field name="priority">100</field>
+        <field name="group_ids" eval="[Command.link(ref('base.group_user'))]"/>
+        <field name="arch" type="xml">
+            <search string="Players">
+                <field name="name" string="Player" filter_domain="['|', '|', ('name', 'ilike', self), ('email', 'ilike', self), ('usa_rugby_id', 'ilike', self)]"/>
+                <field name="rugby_position_id" string="Position" filter_domain="['|', ('rugby_position_id', 'ilike', self), ('rugby_secondary_position_ids', 'ilike', self)]"/>
+                <field name="rugby_team_ids"/>
+                <field name="rugby_chat_group_ids"/>
+                <filter name="active_players" string="Active" domain="[('rugby_status', '=', 'active')]"/>
+                <filter name="inactive_players" string="Not Active" domain="[('rugby_status', '=', 'inactive')]"/>
+                <filter name="old_boys" string="Old Boys" domain="[('rugby_status', '=', 'old_boy')]"/>
+                <separator/>
+                <filter name="no_cipp" string="CIPP Missing" domain="[('rugby_cipp_state', 'in', ['none', 'transfer', False])]"/>
+                <filter name="dues_open" string="Dues Not Paid" domain="[('rugby_dues_state', 'in', ['none', 'unpaid', 'partial', False])]"/>
+                <separator/>
+                <filter name="never_seen" string="Never Showed Up" domain="[('rugby_last_seen', '=', False)]"/>
+                <filter name="can_play" string="Can Be Picked" domain="[('rugby_availability', 'in', ['available', False])]"/>
+                <filter name="new_players" string="New to Rugby" domain="[('rugby_experience', '=', 'new')]"/>
+                <filter name="group_status" string="Status" context="{'group_by': 'rugby_status'}"/>
+                <filter name="group_position" string="Primary Position" context="{'group_by': 'rugby_position_id'}"/>
+                <filter name="group_unit" string="Forwards and Backs" context="{'group_by': 'rugby_unit'}"/>
+                <filter name="group_dues" string="Dues" context="{'group_by': 'rugby_dues_state'}"/>
+                <filter name="group_cipp" string="CIPP" context="{'group_by': 'rugby_cipp_state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_rugby_player" model="ir.actions.act_window">
+        <field name="name">Players</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="path">players</field>
+        <field name="context">{'default_rugby_status': 'active', 'default_is_company': False, 'search_default_active_players': 1}</field>
+        <field name="domain">[('rugby_status', '!=', False)]</field>
+        <field name="search_view_id" ref="rugby_player_view_search"/>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('rugby_player_view_list')}),
+            Command.create({'view_mode': 'form', 'view_id': ref('base.view_partner_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first player</p>
+            <p>Everyone with a player status is listed here. The same person is also in Contacts.</p>
+        </field>
+    </record>
+</odoo>

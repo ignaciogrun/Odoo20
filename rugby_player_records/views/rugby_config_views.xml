@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rugby_position_view_list" model="ir.ui.view">
+        <field name="name">rugby.position.rugby_position_view_list</field>
+        <field name="model">rugby.position</field>
+        <field name="arch" type="xml">
+<list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="unit"/><field name="active" optional="hide" widget="boolean_toggle"/></list>
+        </field>
+    </record>
+
+    <record id="rugby_chat_group_view_list" model="ir.ui.view">
+        <field name="name">rugby.chat.group.rugby_chat_group_view_list</field>
+        <field name="model">rugby.chat.group</field>
+        <field name="arch" type="xml">
+<list editable="bottom"><field name="name"/><field name="color" widget="color_picker" optional="show"/></list>
+        </field>
+    </record>
+
+    <record id="rugby_merch_item_view_list" model="ir.ui.view">
+        <field name="name">rugby.merch.item.rugby_merch_item_view_list</field>
+        <field name="model">rugby.merch.item</field>
+        <field name="arch" type="xml">
+<list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="size_field"/><field name="named"/><field name="rule"/><field name="active" optional="hide" widget="boolean_toggle"/></list>
+        </field>
+    </record>
+
+    <record id="action_rugby_position" model="ir.actions.act_window">
+        <field name="name">Positions</field>
+        <field name="res_model">rugby.position</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a position</p>
+            <p>Positions a coach can pick on a player.</p>
+        </field>
+    </record>
+
+    <record id="action_rugby_chat_group" model="ir.actions.act_window">
+        <field name="name">Group Chats</field>
+        <field name="res_model">rugby.chat.group</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a group chat</p>
+            <p>List the club's group chats, then tick on each player which ones they are in.</p>
+        </field>
+    </record>
+
+    <record id="action_rugby_merch_item" model="ir.actions.act_window">
+        <field name="name">Merch Items</field>
+        <field name="res_model">rugby.merch.item</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a merch item</p>
+            <p>Say which size it uses and which players get it free.</p>
+        </field>
+    </record>
+</odoo>
