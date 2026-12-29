@@ -122,6 +122,12 @@ class RugbyMembership(models.Model):
     cipp_date = fields.Date("CIPP Date", help="The day the player registered with USA Rugby.")
 
     dues_exempt = fields.Boolean("No Dues", tracking=True, help="For example a coach who doesn't pay dues.")
+    dues_mark = fields.Selection(
+        [("invoiced", "Invoiced"), ("paid_early", "Paid Early")], string="Marked by Hand",
+        tracking=True, copy=False,
+        help="For dues handled outside Odoo. It creates no invoice and no payment. "
+             "Once the player has a dues invoice in Odoo, that invoice decides the dues status.",
+    )
     dues_invoice_ids = fields.Many2many(
         "account.move", string="Dues Invoices", compute="_compute_dues", store=True, compute_sudo=True,
         groups="account.group_account_readonly,account.group_account_invoice",
@@ -148,7 +154,7 @@ class RugbyMembership(models.Model):
     _player_once = models.Constraint("UNIQUE(season_id, partner_id)", "This player is already in this season.")
 
     @api.depends(
-        "dues_exempt", "season_id.date_start", "season_id.date_end", "season_id.dues_product_ids",
+        "dues_exempt", "dues_mark", "season_id.date_start", "season_id.date_end", "season_id.dues_product_ids",
         "partner_id.invoice_ids.state", "partner_id.invoice_ids.move_type", "partner_id.invoice_ids.payment_state",
         "partner_id.invoice_ids.amount_residual", "partner_id.invoice_ids.invoice_date",
         "partner_id.invoice_ids.invoice_date_due", "partner_id.invoice_ids.invoice_line_ids.product_id",
@@ -169,7 +175,7 @@ class RugbyMembership(models.Model):
             if member.dues_exempt:
                 member.dues_state = "exempt"
             elif not invoices:
-                member.dues_state = "none"
+                member.dues_state = {"invoiced": "unpaid", "paid_early": "paid"}.get(member.dues_mark, "none")
             elif not still_open:
                 member.dues_state = "paid"
                 member.dues_paid_date = member._last_payment_date(invoices)
@@ -184,11 +190,13 @@ class RugbyMembership(models.Model):
         dates = receivable.matched_credit_ids.credit_move_id.mapped("date")
         return max(dates or invoices.mapped("invoice_date"))
 
-    @api.depends("dues_paid_date", "season_id.early_date")
+    @api.depends("dues_paid_date", "season_id.early_date", "dues_mark", "dues_state")
     def _compute_paid_early(self):
         for member in self:
             early = member.season_id.early_date
-            member.paid_early = bool(early and member.dues_paid_date and member.dues_paid_date <= early)
+            member.paid_early = member.dues_state == "paid" and (
+                member.dues_mark == "paid_early"
+                or bool(early and member.dues_paid_date and member.dues_paid_date <= early))
 
     @api.onchange("cipp_state")
     def _onchange_cipp_state(self):
@@ -220,6 +228,36 @@ class RugbyMembership(models.Model):
                 "cipp_state": "registered",
                 "cipp_date": member.cipp_date or fields.Date.context_today(member),
             })
+
+    def _mark_dues(self, mark):
+        """Mark dues that were handled outside Odoo, and say who still follows something else."""
+        self.dues_mark = mark
+        wanted = {"invoiced": "unpaid", "paid_early": "paid"}.get(mark, "none")
+        others = self.filtered(lambda member: member.dues_state != wanted)
+        message = self.env._("Players updated: %s.", len(self))
+        if others:
+            message += " " + self.env._(
+                "These keep the status of their invoice in Odoo, or are set to No Dues: %s",
+                ", ".join(others.mapped("partner_id.name")))
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "type": "warning" if others else "success",
+                "sticky": bool(others),
+                "message": message,
+                "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+            },
+        }
+
+    def action_mark_invoiced(self):
+        return self._mark_dues("invoiced")
+
+    def action_mark_paid_early(self):
+        return self._mark_dues("paid_early")
+
+    def action_clear_dues_mark(self):
+        return self._mark_dues(False)
 
     def action_open(self):
         self.ensure_one()

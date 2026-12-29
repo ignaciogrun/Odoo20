@@ -103,6 +103,37 @@ class TestPlayerRecords(AccountTestInvoicingCommon):
         self.alex_member.dues_exempt = True
         self.assertEqual(self.alex_member.dues_state, "exempt")
 
+    def run_action(self, name, members):
+        return self.env.ref(f"rugby_player_records.{name}").with_context(
+            active_model="rugby.membership", active_ids=members.ids, active_id=members[:1].id).run()
+
+    def test_marking_dues_by_hand(self):
+        both = self.alex_member | self.sam_member
+        self.run_action("action_server_mark_invoiced", both)
+        self.assertEqual(both.mapped("dues_state"), ["unpaid", "unpaid"])
+        self.assertFalse(any(both.mapped("paid_early")))
+        self.run_action("action_server_mark_paid_early", self.alex_member)
+        self.assertEqual((self.alex_member.dues_state, self.alex_member.paid_early), ("paid", True))
+        self.assertFalse(self.alex_member.dues_paid_date, "no payment date is made up")
+        self.assertEqual(self.alex_member.merch_line_ids.filtered("free").item_id, self.hoodie | self.tee)
+        self.assertEqual((self.season.paid_count, self.season.early_count), (1, 1))
+        self.assertFalse(self.alex.invoice_ids, "marking creates no accounting entries")
+        self.run_action("action_server_clear_dues_mark", both)
+        self.assertEqual(both.mapped("dues_state"), ["none", "none"])
+        self.assertFalse(self.alex_member.paid_early)
+
+    def test_an_invoice_in_odoo_wins_over_the_mark(self):
+        invoice = self.bill(self.alex)
+        result = self.run_action("action_server_mark_paid_early", self.alex_member | self.sam_member)
+        self.assertEqual((self.alex_member.dues_state, self.alex_member.paid_early), ("unpaid", False))
+        self.assertIn("Alex Reed", result["params"]["message"])
+        self.assertNotIn("Sam Reed", result["params"]["message"])
+        self.pay(invoice, "2026-12-01")
+        self.assertEqual((self.alex_member.dues_state, self.alex_member.paid_early), ("paid", True),
+                         "the payment was entered late, but the player paid early")
+        self.sam_member.dues_exempt = True
+        self.assertEqual((self.sam_member.dues_state, self.sam_member.paid_early), ("exempt", False))
+
     # Merch ----------------------------------------------------------------
 
     def test_sizes_come_from_the_profile_until_ordered(self):
