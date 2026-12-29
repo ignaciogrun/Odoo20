@@ -1,0 +1,6 @@
+// The club's navy, used by the website bar and by the menu bar of every app.
+$o-club-navy: #001243;
+
+$o-navbar-background: $o-club-navy;
+// Odoo darkens the bar under the mouse, which cannot be seen on navy, so lighten it instead.
+$o-navbar-entry-bg--hover: rgba(#ffffff, 0.16);
