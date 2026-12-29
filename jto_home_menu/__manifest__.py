@@ -1,7 +1,7 @@
 {
     "name": "JTO Home Menu",
     "summary": "App launcher home screen with an icon for every app, responsive on phones",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "category": "Hidden/Tools",
     "author": "machanic16",
     "license": "LGPL-3",

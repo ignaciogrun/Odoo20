@@ -3,6 +3,7 @@
     <record id="action_home_menu" model="ir.actions.client">
         <field name="name">Home</field>
         <field name="tag">jto_home_menu.home</field>
-        <field name="path">home</field>
+        <!-- Not "home": Odoo has its own action with that name, which goes to the website. -->
+        <field name="path">home-menu</field>
     </record>
 </odoo>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- The o_frontend_to_backend_* classes are kept on purpose: Odoo's own script uses them
+     to show the bar, to hide it inside the website editor and to fill in the edit link. -->
+<template id="layout" inherit_id="website.layout" name="Apps Bar">
+    <xpath expr="//div[hasclass('o_frontend_to_backend_nav')]" position="attributes">
+        <attribute name="class">o_frontend_to_backend_nav o_apps_bar d-none</attribute>
+        <attribute name="role">navigation</attribute>
+        <attribute name="aria-label">Club apps</attribute>
+    </xpath>
+    <xpath expr="//div[hasclass('o_frontend_to_backend_nav')]/*[hasclass('o_frontend_to_backend_icon')]" position="replace"/>
+    <xpath expr="//a[hasclass('o_frontend_to_backend_apps_btn')]" position="replace">
+        <a href="/odoo" role="button" title="Open the club's apps" class="o_frontend_to_backend_apps_btn o_apps_bar_btn" data-bs-toggle="dropdown" data-bs-display="static" aria-haspopup="true" aria-expanded="false" data-hotkey="h">
+            <i class="oi" data-icon="apps" aria-hidden="true"/>
+            <span>Club Apps</span>
+            <span class="o_apps_bar_caret" aria-hidden="true"/>
+        </a>
+    </xpath>
+    <xpath expr="//div[hasclass('o_frontend_to_backend_apps_menu')]/a" position="replace">
+        <a role="menuitem" class="dropdown-item o_apps_bar_all" href="/odoo/action-jto_home_menu.action_home_menu">
+            <i class="oi" data-icon="apps" aria-hidden="true"/>
+            <span>All Apps</span>
+        </a>
+        <div class="dropdown-divider" role="separator"/>
+        <a role="menuitem" class="dropdown-item"
+           t-as="menu" t-foreach="env['ir.ui.menu'].with_context(force_action=True).load_menus_root()['children']"
+           t-attf-href="/odoo/action-#{menu['action'] and menu['action'].split(',')[1] or ''}">
+            <img t-att-src="'/web/image/ir.ui.menu/%s/web_icon_data' % menu['id'] if menu['web_icon_data'] else '/web/static/img/default_icon_app.png'" alt="" loading="lazy" width="28" height="28"/>
+            <span t-out="menu['name']"/>
+        </a>
+    </xpath>
+    <xpath expr="//a[hasclass('o_frontend_to_backend_edit_btn')]" position="replace">
+        <a groups="website.group_website_restricted_editor" href="#" title="Change the text and pictures of this page" class="o_frontend_to_backend_edit_btn o_apps_bar_btn">
+            <i class="oi" data-icon="edit" aria-hidden="true"/>
+            <span>Edit This Page</span>
+        </a>
+    </xpath>
+</template>
+
+<!-- Phones color the strip around the clock with this. -->
+<template id="webclient_bootstrap" inherit_id="web.webclient_bootstrap" name="Navy Browser Bar">
+    <xpath expr="//meta[@name='theme-color']" position="attributes">
+        <attribute name="content">#001243</attribute>
+    </xpath>
+</template>
+
+</odoo>
