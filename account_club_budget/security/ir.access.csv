@@ -1,0 +1,10 @@
+id,name,model_id,group_id/id,operation,domain
+access_club_budget_readonly,Club budget: accounting readonly,club.budget,account.group_account_readonly,r,
+access_club_budget_invoice,Club budget: invoicing,club.budget,account.group_account_invoice,r,
+access_club_budget_manager,Club budget: accounting administrator,club.budget,account.group_account_manager,crud,
+club_budget_comp_rule,Club budget multi-company,club.budget,,crud,"[('company_id', 'in', company_ids)]"
+access_club_budget_line_readonly,Club budget line: accounting readonly,club.budget.line,account.group_account_readonly,r,
+access_club_budget_line_invoice,Club budget line: invoicing,club.budget.line,account.group_account_invoice,r,
+access_club_budget_line_manager,Club budget line: accounting administrator,club.budget.line,account.group_account_manager,crud,
+club_budget_line_comp_rule,Club budget line multi-company,club.budget.line,,crud,"[('company_id', 'in', company_ids)]"
+access_club_budget_revise_manager,Club budget change: accounting administrator,club.budget.revise,account.group_account_manager,crud,
