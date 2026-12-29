@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="position_prop" model="rugby.position"><field name="name">Prop</field><field name="sequence">1</field></record>
+    <record id="position_hooker" model="rugby.position"><field name="name">Hooker</field><field name="sequence">2</field></record>
+    <record id="position_second_row" model="rugby.position"><field name="name">Second Row</field><field name="sequence">3</field></record>
+    <record id="position_loose_forward" model="rugby.position"><field name="name">Loose Forward</field><field name="sequence">4</field></record>
+    <record id="position_scrumhalf" model="rugby.position"><field name="name">Scrumhalf</field><field name="sequence">5</field><field name="unit">back</field></record>
+    <record id="position_flyhalf" model="rugby.position"><field name="name">Flyhalf</field><field name="sequence">6</field><field name="unit">back</field></record>
+    <record id="position_midfield" model="rugby.position"><field name="name">Midfield</field><field name="sequence">7</field><field name="unit">back</field></record>
+    <record id="position_wing" model="rugby.position"><field name="name">Wing</field><field name="sequence">8</field><field name="unit">back</field></record>
+    <record id="position_outer_back" model="rugby.position"><field name="name">Outer Back</field><field name="sequence">9</field><field name="unit">back</field></record>
+
+    <record id="merch_rugby_shorts" model="rugby.merch.item"><field name="name">Rugby Shorts</field><field name="sequence">1</field><field name="size_field">rugby_size_shorts</field></record>
+    <record id="merch_socks" model="rugby.merch.item"><field name="name">Socks</field><field name="sequence">2</field><field name="size_field">rugby_size_socks</field></record>
+    <record id="merch_training_tee" model="rugby.merch.item"><field name="name">Training Tee</field><field name="sequence">3</field><field name="size_field">rugby_size_shirt</field></record>
+    <record id="merch_gym_shorts" model="rugby.merch.item"><field name="name">Gym Shorts</field><field name="sequence">4</field><field name="size_field">rugby_size_gym_shorts</field></record>
+    <record id="merch_hoodie" model="rugby.merch.item"><field name="name">Hoodie</field><field name="sequence">5</field><field name="size_field">rugby_size_hoodie</field><field name="named" eval="True"/></record>
+    <record id="merch_tank" model="rugby.merch.item"><field name="name">Tank Top</field><field name="sequence">6</field><field name="size_field">rugby_size_tank</field><field name="named" eval="True"/></record>
+</odoo>

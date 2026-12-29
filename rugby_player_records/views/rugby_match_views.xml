@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rugby_match_view_form_attendance" model="ir.ui.view">
+        <field name="name">rugby.match.rugby_match_view_form_attendance</field>
+        <field name="model">rugby.match</field>
+        <field name="inherit_id" ref="rugby_season_tracker.rugby_match_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='lineup_ids']" position="before">
+                <button name="action_everyone_attended" type="object" class="btn-secondary mb-2" string="Everyone Showed Up"
+                    invisible="not lineup_ids or state == 'cancelled'"/>
+            </xpath>
+            <xpath expr="//field[@name='lineup_ids']/list/field[@name='player_id']" position="attributes">
+                <attribute name="width">170px</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lineup_ids']/list/field[@name='position']" position="after">
+                <field name="attended" width="90px"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

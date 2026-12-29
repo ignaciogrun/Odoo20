@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rugby_attendance_export_view_form" model="ir.ui.view">
+        <field name="name">rugby.attendance.export.rugby_attendance_export_view_form</field>
+        <field name="model">rugby.attendance.export</field>
+        <field name="arch" type="xml">
+            <form string="Export Attendance">
+                <p>One row per player and one column per day, with y for came and n for didn't.</p>
+                <group>
+                    <field name="team_id" options="{'no_create': true}"/>
+                    <field name="date_from"/><field name="date_to"/>
+                    <field name="kind" widget="radio"/>
+                    <field name="active_only"/>
+                </group>
+                <footer>
+                    <button name="action_export" type="object" class="btn-primary" string="Download Spreadsheet"/>
+                    <button special="cancel" class="btn-secondary" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_rugby_attendance_export" model="ir.actions.act_window">
+        <field name="name">Export Attendance</field>
+        <field name="res_model">rugby.attendance.export</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
