@@ -4,7 +4,7 @@
     <!-- Desktop: the 9-dot button opens the home menu instead of a dropdown list. -->
     <t t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
         <xpath expr="//div[hasclass('o_navbar_apps_menu')]/Dropdown" position="replace">
-            <a href="/odoo/home"
+            <a href="/odoo/home-menu"
                 class="dropdown-toggle o_jto_home_menu_toggle"
                 title="Home Menu"
                 aria-label="Home Menu"
