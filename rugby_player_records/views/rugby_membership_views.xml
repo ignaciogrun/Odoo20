@@ -17,6 +17,8 @@
                 <field name="dues_paid_date" optional="show"/>
                 <field name="paid_early"/>
                 <field name="dues_mark" optional="show" readonly="1"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="dues_mark_amount" optional="show" readonly="dues_mark != 'partial'" invisible="dues_mark != 'partial'"/>
                 <field name="merch_override" optional="hide"/>
                 <field name="email" optional="hide"/>
                 <field name="phone" optional="hide"/>
@@ -52,6 +54,8 @@
                             <field name="dues_paid_date" invisible="not dues_paid_date"/>
                             <field name="paid_early"/>
                             <field name="dues_mark" readonly="1" invisible="not dues_mark"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="dues_mark_amount" invisible="dues_mark != 'partial'"/>
                             <field name="dues_exempt"/>
                             <field name="merch_override" placeholder="Follow the item's rule"/>
                             <field name="merch_reason" invisible="not merch_override"/>
@@ -128,12 +132,32 @@
         <field name="code">action = records.action_mark_invoiced()</field>
     </record>
 
+    <record id="action_server_mark_partial" model="ir.actions.server">
+        <field name="name">Mark Dues as Partly Paid</field>
+        <field name="model_id" ref="model_rugby_membership"/>
+        <field name="binding_model_id" ref="model_rugby_membership"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="sequence">2</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_mark_partial()</field>
+    </record>
+
+    <record id="action_server_mark_paid" model="ir.actions.server">
+        <field name="name">Mark Dues as Paid</field>
+        <field name="model_id" ref="model_rugby_membership"/>
+        <field name="binding_model_id" ref="model_rugby_membership"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="sequence">3</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_mark_paid()</field>
+    </record>
+
     <record id="action_server_mark_paid_early" model="ir.actions.server">
         <field name="name">Mark Dues as Paid Early</field>
         <field name="model_id" ref="model_rugby_membership"/>
         <field name="binding_model_id" ref="model_rugby_membership"/>
         <field name="binding_view_types">list,form</field>
-        <field name="sequence">2</field>
+        <field name="sequence">4</field>
         <field name="state">code</field>
         <field name="code">action = records.action_mark_paid_early()</field>
     </record>
@@ -143,7 +167,7 @@
         <field name="model_id" ref="model_rugby_membership"/>
         <field name="binding_model_id" ref="model_rugby_membership"/>
         <field name="binding_view_types">list,form</field>
-        <field name="sequence">3</field>
+        <field name="sequence">5</field>
         <field name="state">code</field>
         <field name="code">action = records.action_clear_dues_mark()</field>
     </record>

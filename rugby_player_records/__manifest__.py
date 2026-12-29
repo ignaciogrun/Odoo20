@@ -9,7 +9,7 @@ from the invoices, and works out who paid early enough for free merch. Coaches
 and managers take attendance at practices and matches, and export it as a
 spreadsheet.
 """,
-    "version": "20.0.1.1.0",
+    "version": "20.0.1.2.0",
     "category": "Marketing/Events",
     "sequence": 51,
     "author": "Ignacio Grunwaldt",

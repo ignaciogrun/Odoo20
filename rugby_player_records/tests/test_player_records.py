@@ -122,6 +122,18 @@ class TestPlayerRecords(AccountTestInvoicingCommon):
         self.assertEqual(both.mapped("dues_state"), ["none", "none"])
         self.assertFalse(self.alex_member.paid_early)
 
+    def test_marking_a_partial_payment(self):
+        self.run_action("action_server_mark_partial", self.alex_member)
+        self.alex_member.dues_mark_amount = 150
+        self.assertEqual((self.alex_member.dues_state, self.alex_member.paid_early), ("partial", False))
+        self.assertFalse(self.alex_member.merch_line_ids.filtered("free"))
+        self.run_action("action_server_mark_partial", self.alex_member)
+        self.assertEqual(self.alex_member.dues_mark_amount, 150, "marking again keeps the amount")
+        self.run_action("action_server_mark_paid", self.alex_member)
+        self.assertEqual((self.alex_member.dues_state, self.alex_member.paid_early), ("paid", False))
+        self.assertFalse(self.alex_member.dues_mark_amount)
+        self.assertEqual(self.alex_member.merch_line_ids.filtered("free").item_id, self.tee, "paid, but not early")
+
     def test_an_invoice_in_odoo_wins_over_the_mark(self):
         invoice = self.bill(self.alex)
         result = self.run_action("action_server_mark_paid_early", self.alex_member | self.sam_member)

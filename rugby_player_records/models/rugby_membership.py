@@ -1,5 +1,8 @@
 from odoo import api, fields, models
 
+# What each hand mark shows as the dues status, while the player has no dues invoice in Odoo.
+MARK_STATES = {"invoiced": "unpaid", "partial": "partial", "paid": "paid", "paid_early": "paid"}
+
 
 class RugbyMembershipSeason(models.Model):
     _name = "rugby.membership.season"
@@ -123,10 +126,16 @@ class RugbyMembership(models.Model):
 
     dues_exempt = fields.Boolean("No Dues", tracking=True, help="For example a coach who doesn't pay dues.")
     dues_mark = fields.Selection(
-        [("invoiced", "Invoiced"), ("paid_early", "Paid Early")], string="Marked by Hand",
+        [("invoiced", "Invoiced"), ("partial", "Partly Paid"), ("paid", "Paid"), ("paid_early", "Paid Early")],
+        string="Marked by Hand",
         tracking=True, copy=False,
         help="For dues handled outside Odoo. It creates no invoice and no payment. "
              "Once the player has a dues invoice in Odoo, that invoice decides the dues status.",
+    )
+    currency_id = fields.Many2one("res.currency", compute="_compute_currency_id")
+    dues_mark_amount = fields.Monetary(
+        "Paid So Far", tracking=True, copy=False,
+        help="How much a player marked as Partly Paid has paid. For information only: it isn't a payment in Odoo.",
     )
     dues_invoice_ids = fields.Many2many(
         "account.move", string="Dues Invoices", compute="_compute_dues", store=True, compute_sudo=True,
@@ -151,7 +160,12 @@ class RugbyMembership(models.Model):
     merch_reason = fields.Char("Reason", tracking=True)
     merch_line_ids = fields.One2many("rugby.merch.line", "membership_id", string="Merch")
 
+    _amount_positive = models.Constraint("CHECK(dues_mark_amount >= 0)", "The amount paid can't be negative.")
     _player_once = models.Constraint("UNIQUE(season_id, partner_id)", "This player is already in this season.")
+
+    @api.depends_context("company")
+    def _compute_currency_id(self):
+        self.currency_id = self.env.company.currency_id
 
     @api.depends(
         "dues_exempt", "dues_mark", "season_id.date_start", "season_id.date_end", "season_id.dues_product_ids",
@@ -175,7 +189,7 @@ class RugbyMembership(models.Model):
             if member.dues_exempt:
                 member.dues_state = "exempt"
             elif not invoices:
-                member.dues_state = {"invoiced": "unpaid", "paid_early": "paid"}.get(member.dues_mark, "none")
+                member.dues_state = MARK_STATES.get(member.dues_mark, "none")
             elif not still_open:
                 member.dues_state = "paid"
                 member.dues_paid_date = member._last_payment_date(invoices)
@@ -232,7 +246,9 @@ class RugbyMembership(models.Model):
     def _mark_dues(self, mark):
         """Mark dues that were handled outside Odoo, and say who still follows something else."""
         self.dues_mark = mark
-        wanted = {"invoiced": "unpaid", "paid_early": "paid"}.get(mark, "none")
+        if mark != "partial":
+            self.dues_mark_amount = 0
+        wanted = MARK_STATES.get(mark, "none")
         others = self.filtered(lambda member: member.dues_state != wanted)
         message = self.env._("Players updated: %s.", len(self))
         if others:
@@ -252,6 +268,12 @@ class RugbyMembership(models.Model):
 
     def action_mark_invoiced(self):
         return self._mark_dues("invoiced")
+
+    def action_mark_partial(self):
+        return self._mark_dues("partial")
+
+    def action_mark_paid(self):
+        return self._mark_dues("paid")
 
     def action_mark_paid_early(self):
         return self._mark_dues("paid_early")
