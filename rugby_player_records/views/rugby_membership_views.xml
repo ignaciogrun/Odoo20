@@ -16,6 +16,7 @@
                 <field name="dues_due_date" optional="hide"/>
                 <field name="dues_paid_date" optional="show"/>
                 <field name="paid_early"/>
+                <field name="dues_mark" optional="show" readonly="1"/>
                 <field name="merch_override" optional="hide"/>
                 <field name="email" optional="hide"/>
                 <field name="phone" optional="hide"/>
@@ -32,7 +33,8 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_dues" type="object" class="oe_stat_button" icon="receipt_long"
-                            groups="account.group_account_readonly,account.group_account_invoice" invisible="dues_state in ('none', 'exempt')">
+                            groups="account.group_account_readonly,account.group_account_invoice" invisible="not dues_invoice_ids or dues_state == 'exempt'">
+                            <field name="dues_invoice_ids" invisible="1"/>
                             <div class="o_stat_info"><span class="o_stat_text">Dues Invoices</span></div>
                         </button>
                     </div>
@@ -49,6 +51,7 @@
                             <field name="dues_due_date" invisible="not dues_due_date"/>
                             <field name="dues_paid_date" invisible="not dues_paid_date"/>
                             <field name="paid_early"/>
+                            <field name="dues_mark" readonly="1" invisible="not dues_mark"/>
                             <field name="dues_exempt"/>
                             <field name="merch_override" placeholder="Follow the item's rule"/>
                             <field name="merch_reason" invisible="not merch_override"/>
@@ -94,6 +97,8 @@
                 <filter name="dues_late" string="Dues Overdue" domain="[('dues_due_date', '&lt;', 'today')]"/>
                 <filter name="dues_paid" string="Dues Paid" domain="[('dues_state', '=', 'paid')]"/>
                 <filter name="paid_early" string="Paid Early" domain="[('paid_early', '=', True)]"/>
+                <filter name="dues_mark" string="Marked by Hand" domain="[('dues_mark', '!=', False)]"/>
+                <separator/>
                 <filter name="group_season" string="Season" context="{'group_by': 'season_id'}"/>
                 <filter name="group_dues" string="Dues" context="{'group_by': 'dues_state'}"/>
                 <filter name="group_cipp" string="CIPP" context="{'group_by': 'cipp_state'}"/>
@@ -111,6 +116,36 @@
             <p class="o_view_nocontent_smiling_face">No players in this season yet</p>
             <p>Open the membership season and click Add Active Players.</p>
         </field>
+    </record>
+
+    <record id="action_server_mark_invoiced" model="ir.actions.server">
+        <field name="name">Mark Dues as Invoiced</field>
+        <field name="model_id" ref="model_rugby_membership"/>
+        <field name="binding_model_id" ref="model_rugby_membership"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="sequence">1</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_mark_invoiced()</field>
+    </record>
+
+    <record id="action_server_mark_paid_early" model="ir.actions.server">
+        <field name="name">Mark Dues as Paid Early</field>
+        <field name="model_id" ref="model_rugby_membership"/>
+        <field name="binding_model_id" ref="model_rugby_membership"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="sequence">2</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_mark_paid_early()</field>
+    </record>
+
+    <record id="action_server_clear_dues_mark" model="ir.actions.server">
+        <field name="name">Clear Dues Mark</field>
+        <field name="model_id" ref="model_rugby_membership"/>
+        <field name="binding_model_id" ref="model_rugby_membership"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="sequence">3</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_clear_dues_mark()</field>
     </record>
 
     <record id="rugby_membership_season_view_list" model="ir.ui.view">
