@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="club_budget_revise_view_form" model="ir.ui.view">
+        <field name="name">club.budget.revise.form</field>
+        <field name="model">club.budget.revise</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>
+                    The budget goes back to draft and needs a new approval. The reason and every
+                    changed amount are kept in its history.
+                </p>
+                <group>
+                    <field name="budget_id" invisible="1"/>
+                    <field name="reason" placeholder="e.g. The city raised the field rent from March"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Change Budget" class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

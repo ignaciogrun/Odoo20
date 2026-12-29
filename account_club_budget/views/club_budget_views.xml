@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="club_budget_view_list" model="ir.ui.view">
+        <field name="name">club.budget.list</field>
+        <field name="model">club.budget</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="name"/>
+                <field name="date_from" optional="show"/>
+                <field name="date_to" optional="show"/>
+                <field name="planned_income"/>
+                <field name="planned_expense"/>
+                <field name="planned_result"/>
+                <field name="actual_result" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="club_budget_view_form" model="ir.ui.view">
+        <field name="name">club.budget.form</field>
+        <field name="model">club.budget</field>
+        <field name="arch" type="xml">
+            <form string="Budget">
+                <header>
+                    <button name="action_approve" type="object" string="Record Board Approval" class="btn-primary" invisible="state != 'draft'" groups="account.group_account_manager"
+                        confirm="This locks the planned amounts. Has the board approved this budget?"/>
+                    <button name="action_add_last_year_accounts" type="object" string="Add Last Year's Accounts" invisible="state != 'draft'" groups="account.group_account_manager"/>
+                    <button name="%(action_report_club_budget)d" type="action" string="Print" invisible="not id"/>
+                    <button name="action_open_revise" type="object" string="Change Budget" invisible="state != 'approved'" groups="account.group_account_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved"/>
+                </header>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not missing_account_ids or not id">
+                    Odoo has recorded money on accounts that have no line in this budget:
+                    <field name="missing_account_ids" widget="many2many_tags" readonly="1" class="d-inline-flex"/>
+                    <button name="action_add_missing_accounts" type="object" string="Add Them" class="btn-link py-0" groups="account.group_account_manager"/>
+                </div>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="state == 'approved'" placeholder="e.g. Budget 2027"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <label for="date_from" string="Period"/>
+                            <div class="o_row">
+                                <field name="date_from" widget="daterange" options="{'end_date_field': 'date_to'}" readonly="state == 'approved'"/>
+                                <field name="date_to" invisible="1"/>
+                            </div>
+                            <field name="actuals_to" placeholder="Today"/>
+                            <field name="year_share" widget="percentage" digits="[16, 0]"/>
+                            <field name="has_been_approved" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state == 'approved'"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="approval_date" readonly="state == 'approved'" placeholder="Date of the board meeting"/>
+                            <field name="approval_note" placeholder="e.g. Minutes of January 12, item 4"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Money In" name="money_in">
+                        <field name="income_line_ids" nolabel="1" readonly="state == 'approved'">
+                            <list editable="bottom">
+                                <field name="currency_id" column_invisible="True"/>
+                                <field name="company_id" column_invisible="True"/>
+                                <field name="sequence" widget="handle"/>
+                                <field name="account_id" domain="[('internal_group', '=', 'income')]" options="{'no_create': True}" width="200px"/>
+                                <field name="last_year_amount" sum="Total" column_invisible="parent.state == 'approved'"/>
+                                <field name="planned_amount" sum="Total"/>
+                                <field name="explanation" optional="show" placeholder="28 players × 2 seasons × $250"/>
+                                <field name="actual_amount" sum="Total" column_invisible="parent.state == 'draft' and not parent.has_been_approved"/>
+                                <field name="remaining_amount" sum="Total" column_invisible="parent.state == 'draft' and not parent.has_been_approved" string="Still to Come"/>
+                                <field name="used_share" widget="percentage" digits="[16, 0]" column_invisible="parent.state == 'draft' and not parent.has_been_approved"/>
+                                <button name="action_view_entries" type="object" icon="search" title="See the entries behind this figure" invisible="not actual_amount" column_invisible="parent.state == 'draft' and not parent.has_been_approved"/>
+                            </list>
+                        </field>
+                        </page>
+                        <page string="Money Out" name="money_out">
+                        <field name="expense_line_ids" nolabel="1" readonly="state == 'approved'">
+                            <list editable="bottom" decoration-danger="check_status in ('over', 'unplanned')" decoration-warning="check_status == 'ahead'">
+                                <field name="currency_id" column_invisible="True"/>
+                                <field name="company_id" column_invisible="True"/>
+                                <field name="sequence" widget="handle"/>
+                                <field name="account_id" domain="[('internal_group', '=', 'expense')]" options="{'no_create': True}" width="200px"/>
+                                <field name="last_year_amount" sum="Total" column_invisible="parent.state == 'approved'"/>
+                                <field name="planned_amount" sum="Total"/>
+                                <field name="explanation" optional="show" placeholder="9 months × $650"/>
+                                <field name="actual_amount" sum="Total" column_invisible="parent.state == 'draft' and not parent.has_been_approved"/>
+                                <field name="remaining_amount" sum="Total" column_invisible="parent.state == 'draft' and not parent.has_been_approved" string="Left to Spend"/>
+                                <field name="used_share" widget="percentage" digits="[16, 0]" column_invisible="parent.state == 'draft' and not parent.has_been_approved"/>
+                                <field name="check_status" widget="badge" width="140px" column_invisible="parent.state == 'draft' and not parent.has_been_approved" decoration-danger="check_status in ('over', 'unplanned')" decoration-warning="check_status == 'ahead'" decoration-success="check_status == 'ok'"/>
+                                <button name="action_view_entries" type="object" icon="search" title="See the entries behind this figure" invisible="not actual_amount" column_invisible="parent.state == 'draft' and not parent.has_been_approved"/>
+                            </list>
+                        </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Assumptions, risks, decisions for the board"/>
+                        </page>
+                    </notebook>
+                    <group>
+                        <group string="Plan">
+                            <field name="planned_income"/>
+                            <field name="planned_expense"/>
+                            <field name="planned_result" class="fw-bold" decoration-danger="planned_result &lt; 0"/>
+                        </group>
+                        <group string="Actual So Far">
+                            <field name="actual_income"/>
+                            <field name="actual_expense"/>
+                            <field name="actual_result" class="fw-bold" decoration-danger="actual_result &lt; 0"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="club_budget_view_search" model="ir.ui.view">
+        <field name="name">club.budget.search</field>
+        <field name="model">club.budget</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="line_ids" string="Account" filter_domain="[('line_ids.account_id', 'ilike', self)]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_club_budget" model="ir.actions.act_window">
+        <field name="name">Budgets</field>
+        <field name="res_model">club.budget</field>
+        <field name="path">club-budgets</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the club's first budget</p>
+            <p>Plan what the club will earn and spend, then compare it with what Odoo has recorded.</p>
+        </field>
+    </record>
+
+    <!-- Its own menu: Odoo's "Accounting" menu stays hidden from an Invoicing administrator. -->
+    <menuitem id="menu_club_budget" name="Budgets" sequence="5"
+        parent="account.menu_finance" action="action_club_budget"
+        groups="account.group_account_readonly,account.group_account_invoice"/>
+</odoo>

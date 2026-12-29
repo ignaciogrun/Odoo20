@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_club_budget" model="ir.actions.report">
+        <field name="name">Budget</field>
+        <field name="model">club.budget</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">account_club_budget.report_club_budget</field>
+        <field name="print_report_name">object.name</field>
+        <field name="binding_model_id" ref="model_club_budget"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- A draft goes to the board for approval: last year, plan and reasoning.
+         An approved budget is the monthly comparison: plan, actual and what is left. -->
+    <template id="report_club_budget_section">
+        <h4 class="mt-4" t-out="title"/>
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Account</th>
+                    <t t-if="approved">
+                        <th class="text-end">Budget</th>
+                        <th class="text-end">Actual</th>
+                        <th class="text-end" t-out="remaining_title"/>
+                        <th class="text-end">% of Budget</th>
+                        <th t-if="checks">Check</th>
+                    </t>
+                    <t t-else="">
+                        <th class="text-end">Last Year</th>
+                        <th class="text-end">Budget</th>
+                        <th>How It Was Worked Out</th>
+                    </t>
+                </tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="lines" t-as="line">
+                    <td><span t-field="line.account_id.name"/></td>
+                    <t t-if="approved">
+                        <td class="text-end"><span t-field="line.planned_amount"/></td>
+                        <td class="text-end"><span t-field="line.actual_amount"/></td>
+                        <td class="text-end"><span t-field="line.remaining_amount"/></td>
+                        <td class="text-end"><t t-if="line.planned_amount" t-out="str(round(line.used_share * 100)) + '%'"/></td>
+                        <td t-if="checks"><span t-if="line.check_status != 'ok'" t-field="line.check_status"/></td>
+                    </t>
+                    <t t-else="">
+                        <td class="text-end"><span t-field="line.last_year_amount"/></td>
+                        <td class="text-end"><span t-field="line.planned_amount"/></td>
+                        <td><span t-field="line.explanation"/></td>
+                    </t>
+                </tr>
+                <tr class="fw-bold border-top">
+                    <td>Total</td>
+                    <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': budget.currency_id}"/>
+                    <t t-if="approved">
+                        <td class="text-end" t-out="sum(lines.mapped('planned_amount'))" t-options="money"/>
+                        <td class="text-end" t-out="sum(lines.mapped('actual_amount'))" t-options="money"/>
+                        <td class="text-end" t-out="sum(lines.mapped('remaining_amount'))" t-options="money"/>
+                        <td/>
+                        <td t-if="checks"/>
+                    </t>
+                    <t t-else="">
+                        <td class="text-end" t-out="sum(lines.mapped('last_year_amount'))" t-options="money"/>
+                        <td class="text-end" t-out="sum(lines.mapped('planned_amount'))" t-options="money"/>
+                        <td/>
+                    </t>
+                </tr>
+            </tbody>
+        </table>
+    </template>
+
+    <template id="report_club_budget">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="budget">
+                <t t-set="approved" t-value="budget.state == 'approved'"/>
+                <t t-call="web.external_layout" o="budget" company="budget.company_id">
+                    <div class="page">
+                        <h2 t-field="budget.name"/>
+                        <p>
+                            <span t-field="budget.date_from"/> to <span t-field="budget.date_to"/>
+                            <br/>
+                            <t t-if="approved">
+                                Approved on <span t-field="budget.approval_date"/><t t-if="budget.approval_note"> (<span t-field="budget.approval_note"/>)</t>.
+                                Actual figures up to <span t-field="budget.actuals_date"/>, with
+                                <t t-out="str(round(budget.year_share * 100)) + '%'"/> of the period gone.
+                            </t>
+                            <t t-else="">Draft for the board's approval.</t>
+                        </p>
+                        <t t-call="account_club_budget.report_club_budget_section" budget="budget" approved="approved"
+                            title.translate="Money In" remaining_title.translate="Still to Come"
+                            lines="budget.income_line_ids" checks="False"/>
+                        <t t-call="account_club_budget.report_club_budget_section" budget="budget" approved="approved"
+                            title.translate="Money Out" remaining_title.translate="Left to Spend"
+                            lines="budget.expense_line_ids" checks="True"/>
+                        <table class="table table-sm mt-4">
+                            <tr class="fw-bold">
+                                <td>Left over (money in minus money out)</td>
+                                <td class="text-end">Budget: <span t-field="budget.planned_result"/></td>
+                                <td class="text-end" t-if="approved">Actual: <span t-field="budget.actual_result"/></td>
+                            </tr>
+                        </table>
+                        <p t-if="approved and budget.missing_account_ids">
+                            The actual result also includes accounts that have no line in this budget:
+                            <t t-out="', '.join(budget.missing_account_ids.mapped('name'))"/>.
+                        </p>
+                        <p t-if="budget.note"><span t-field="budget.note"/></p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
